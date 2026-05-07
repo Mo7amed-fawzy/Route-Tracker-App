@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 // import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:route_tracker/utils/location_service.dart';
+import 'package:route_tracker/utils/map_services.dart';
 // import 'package:location/location.dart';
 // import 'package:route_tracker/models/location_info/lat_lng.dart';
 // import 'package:route_tracker/models/location_info/location.dart';
@@ -16,7 +18,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 // import 'package:route_tracker/utils/location_service.dart';
 // import 'package:route_tracker/utils/routes_service.dart';
 // import 'package:route_tracker/widgets/custom_list_view.dart';
-// import 'package:uuid/uuid.dart';
+import 'package:uuid/uuid.dart';
 
 // import '../widgets/custom_text_field.dart';
 
@@ -30,7 +32,7 @@ class GoogleMapView extends StatefulWidget {
 class _GoogleMapViewState extends State<GoogleMapView> {
   late CameraPosition initalCameraPoistion;
 
-  // late MapServices mapServices;
+  late MapServices mapServices;
   late TextEditingController textEditingController;
   late GoogleMapController googleMapController;
   String? sesstionToken;
@@ -48,27 +50,31 @@ class _GoogleMapViewState extends State<GoogleMapView> {
     // mapServices = MapServices();
     // uuid = const Uuid();
     textEditingController = TextEditingController();
+
+    textEditingController.addListener(() {
+      print(textEditingController.text);
+    });
     initalCameraPoistion = const CameraPosition(target: LatLng(0, 0));
     // fetchPredictions();
     super.initState();
   }
 
-  // void fetchPredictions() {
-  //   textEditingController.addListener(() {
-  //     if (debounce?.isActive ?? false) {
-  //       debounce?.cancel();
-  //     }
-  //     debounce = Timer(const Duration(milliseconds: 100), () async {
-  //       sesstionToken ??= uuid.v4();
-  //       await mapServices.getPredictions(
-  //         input: textEditingController.text,
-  //         sesstionToken: sesstionToken!,
-  //         places: places,
-  //       );
-  //       setState(() {});
-  //     });
-  //   });
-  // }
+  void fetchPredictions() {
+    textEditingController.addListener(() {
+      if (debounce?.isActive ?? false) {
+        debounce?.cancel();
+      }
+      debounce = Timer(const Duration(milliseconds: 100), () async {
+        // sesstionToken ??= uuid.v4();
+        // await mapServices.getPredictions(
+        //   input: textEditingController.text,
+        //   sesstionToken: sesstionToken!,
+        //   places: places,
+        // );
+        setState(() {});
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -86,7 +92,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
           markers: markers,
           onMapCreated: (controller) {
             googleMapController = controller;
-            // updateCurrentLocation();
+            updateCurrentLocation();
           },
           zoomControlsEnabled: false,
           initialCameraPosition: initalCameraPoistion,
@@ -131,21 +137,21 @@ class _GoogleMapViewState extends State<GoogleMapView> {
     );
   }
 
-  // void updateCurrentLocation() {
-  //   try {
-  //     mapServices.updateCurrentLocation(
-  //       onUpdatecurrentLocation: () {
-  //         setState(() {});
-  //       },
-  //       googleMapController: googleMapController,
-  //       markers: markers,
-  //     );
-  //   } on LocationServiceException catch (e) {
-  //     // TODO:
-  //   } on LocationPermissionException catch (e) {
-  //     // TODO :
-  //   } catch (e) {
-  //     // TODO:
-  //   }
-  // }
+  void updateCurrentLocation() {
+    try {
+      mapServices.updateCurrentLocation(
+        onUpdatecurrentLocation: () {
+          setState(() {});
+        },
+        googleMapController: googleMapController,
+        markers: markers,
+      );
+    } on LocationServiceException catch (e) {
+      // TODO:
+    } on LocationPermissionException catch (e) {
+      // TODO :
+    } catch (e) {
+      // TODO:
+    }
+  }
 }
