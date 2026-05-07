@@ -6,21 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:route_tracker/utils/location_service.dart';
 import 'package:route_tracker/utils/map_services.dart';
-// import 'package:location/location.dart';
-// import 'package:route_tracker/models/location_info/lat_lng.dart';
-// import 'package:route_tracker/models/location_info/location.dart';
-// import 'package:route_tracker/models/location_info/location_info.dart';
-// import 'package:route_tracker/models/place_autocomplete_model/place_autocomplete_model.dart';
-// import 'package:route_tracker/models/routes_model/route.dart';
-// import 'package:route_tracker/models/routes_model/routes_model.dart';
-// import 'package:route_tracker/utils/Map_services.dart';
-// import 'package:route_tracker/utils/google_maps_place_service.dart';
-// import 'package:route_tracker/utils/location_service.dart';
-// import 'package:route_tracker/utils/routes_service.dart';
-// import 'package:route_tracker/widgets/custom_list_view.dart';
+import 'package:route_tracker/widgets/custom_text_field.dart';
 import 'package:uuid/uuid.dart';
 
-// import '../widgets/custom_text_field.dart';
 
 class GoogleMapView extends StatefulWidget {
   const GoogleMapView({super.key});
@@ -36,7 +24,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
   late TextEditingController textEditingController;
   late GoogleMapController googleMapController;
   String? sesstionToken;
-  // late Uuid uuid;
+  late Uuid uuid;
   Set<Marker> markers = {};
 
   // List<PlaceModel> places = [];
@@ -48,7 +36,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
   @override
   void initState() {
     mapServices = MapServices();
-    // uuid = const Uuid();
+    uuid = const Uuid();
     textEditingController = TextEditingController();
 
     textEditingController.addListener(() {
@@ -65,12 +53,15 @@ class _GoogleMapViewState extends State<GoogleMapView> {
         debounce?.cancel();
       }
       debounce = Timer(const Duration(milliseconds: 100), () async {
-        // sesstionToken ??= uuid.v4();
-        // await mapServices.getPredictions(
-        //   input: textEditingController.text,
-        //   sesstionToken: sesstionToken!,
+        // if (sesstionToken == null) {
+        //   sesstionToken = uuid.v4();
+        // }
+        sesstionToken ??= uuid.v4();
+        await mapServices.getPredictions(
+          input: textEditingController.text,
+          sesstionToken: sesstionToken!,
         //   places: places,
-        // );
+        );
         setState(() {});
       });
     });
@@ -103,14 +94,14 @@ class _GoogleMapViewState extends State<GoogleMapView> {
           right: 16,
           child: Column(
             children: [
-              // CustomTextField(textEditingController: textEditingController),
-              // const SizedBox(height: 16),
+              CustomTextField(textEditingController: textEditingController),
+              const SizedBox(height: 16),
               // CustomListView(
               //   onPlaceSelect: (placeDetailsModel) async {
               //     textEditingController.clear();
               //     places.clear();
 
-              //     sesstionToken = null;
+                  sesstionToken = null;
               //     setState(() {});
               //     desintation = LatLng(
               //       placeDetailsModel.geometry!.location!.lat!,
