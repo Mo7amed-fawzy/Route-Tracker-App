@@ -47,7 +47,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
   Timer? debounce;
   @override
   void initState() {
-    // mapServices = MapServices();
+    mapServices = MapServices();
     // uuid = const Uuid();
     textEditingController = TextEditingController();
 
@@ -55,7 +55,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
       print(textEditingController.text);
     });
     initalCameraPoistion = const CameraPosition(target: LatLng(0, 0));
-    // fetchPredictions();
+    fetchPredictions();
     super.initState();
   }
 

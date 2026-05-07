@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:route_tracker/models/place_autocomplete_model/place_autocomplete_model.dart';
-import 'package:route_tracker/utils/Map_services.dart';
-import 'package:route_tracker/utils/google_maps_place_service.dart';
+import 'package:route_tracker/models/place_details_model/place_details_model.dart';
+import 'package:route_tracker/utils/map_services.dart';
 
 class CustomListView extends StatelessWidget {
   const CustomListView({
     super.key,
     required this.places,
     required this.mapServices,
-    // required this.onPlaceSelect,
+    required this.onPlaceSelect,
   });
 
   final List<PlaceModel> places;
-  // final void Function(PlaceDetailsModel) onPlaceSelect;
+  final void Function(PlaceDetailsModel) onPlaceSelect;
   final MapServices mapServices;
   @override
   Widget build(BuildContext context) {
@@ -24,13 +24,13 @@ class CustomListView extends StatelessWidget {
         itemBuilder: (context, index) {
           return ListTile(
             title: Text(places[index].description!),
-            // leading: const Icon(FontAwesomeIcons.mapPin),
+            leading: const FaIcon(FontAwesomeIcons.mapPin),
             trailing: IconButton(
               onPressed: () async {
-                // var placeDetails = await mapServices.getPlaceDetails(
-                //   placeId: places[index].placeId!,
-                // );
-                // onPlaceSelect(placeDetails);
+                var placeDetails = await mapServices.getPlaceDetails(
+                  placeId: places[index].placeId!,
+                );
+                onPlaceSelect(placeDetails);
               },
               icon: const Icon(Icons.arrow_circle_right_outlined),
             ),
