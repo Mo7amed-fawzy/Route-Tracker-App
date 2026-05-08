@@ -7,15 +7,10 @@ import 'package:route_tracker/models/place_details_model/place_details_model.dar
 class PlacesService {
   final String baseUrl = 'https://maps.googleapis.com/maps/api/place';
   final String apiKey = 'AIzaSyC87Tt3tfO6aYids0BZStXXbrdAy05jQCI';
-  Future<List<PlaceModel>> getPredictions({
-    required String input,
-    required String sesstionToken,
-  }) async {
-    var response = await http.get(
-      Uri.parse(
-        '$baseUrl/autocomplete/json?key=$apiKey&input=$input&sessiontoken=$sesstionToken',
-      ),
-    );
+  Future<List<PlaceModel>> getPredictions(
+      {required String input, required String sesstionToken}) async {
+    var response = await http.get(Uri.parse(
+        '$baseUrl/autocomplete/json?key=$apiKey&input=$input&sessiontoken=$sesstionToken'));
 
     if (response.statusCode == 200) {
       var data = jsonDecode(response.body)['predictions'];
@@ -30,10 +25,9 @@ class PlacesService {
   }
 
   Future<PlaceDetailsModel> getPlaceDetails({required String placeId}) async {
-    var response = await http.get(
-      Uri.parse('$baseUrl/details/json?key=$apiKey&place_id=$placeId'),
-    );
-    //normal json format web string  ==jsonDecode=> Json object and use fromJson(decoded to dart object)
+    var response = await http
+        .get(Uri.parse('$baseUrl/details/json?key=$apiKey&place_id=$placeId'));
+
     if (response.statusCode == 200) {
       var data = jsonDecode(response.body)['result'];
       return PlaceDetailsModel.fromJson(data);

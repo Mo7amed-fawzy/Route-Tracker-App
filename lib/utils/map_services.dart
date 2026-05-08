@@ -1,16 +1,22 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:route_tracker/models/location_info/lat_lng.dart';
+import 'package:route_tracker/models/location_info/location.dart';
+import 'package:route_tracker/models/location_info/location_info.dart';
 import 'package:route_tracker/models/place_autocomplete_model/place_autocomplete_model.dart';
 import 'package:route_tracker/models/place_details_model/place_details_model.dart';
+import 'package:route_tracker/models/routes_model/routes_model.dart';
 import 'package:route_tracker/utils/google_maps_place_service.dart';
 import 'package:route_tracker/utils/location_service.dart';
+import 'package:route_tracker/utils/routes_service.dart';
 
 class MapServices {
   PlacesService placesService = PlacesService();
   LocationService locationService = LocationService();
-  // RoutesService routesService = RoutesService();
+  RoutesService routesService = RoutesService();
   LatLng? currentLocation;
   Future<void> getPredictions({
     required String input,
@@ -30,45 +36,45 @@ class MapServices {
     }
   }
 
-  // Future<List<LatLng>> getRouteData({required LatLng desintation}) async {
-  //   LocationInfoModel origin = LocationInfoModel(
-  //     location: LocationModel(
-  //       latLng: LatLngModel(
-  //         latitude: currentLocation!.latitude,
-  //         longitude: currentLocation!.longitude,
-  //       ),
-  //     ),
-  //   );
-  //   LocationInfoModel destination = LocationInfoModel(
-  //     location: LocationModel(
-  //       latLng: LatLngModel(
-  //         latitude: desintation.latitude,
-  //         longitude: desintation.longitude,
-  //       ),
-  //     ),
-  //   );
-  //   RoutesModel routes = await routesService.fetchRoutes(
-  //     origin: origin,
-  //     destination: destination,
-  //   );
-  //   PolylinePoints polylinePoints = PolylinePoints();
-  //   List<LatLng> points = getDecodedRoute(polylinePoints, routes);
-  //   return points;
-  // }
+  Future<List<LatLng>> getRouteData({required LatLng desintation}) async {
+    LocationInfoModel origin = LocationInfoModel(
+      location: LocationModel(
+        latLng: LatLngModel(
+          latitude: currentLocation!.latitude,
+          longitude: currentLocation!.longitude,
+        ),
+      ),
+    );
+    LocationInfoModel destination = LocationInfoModel(
+      location: LocationModel(
+        latLng: LatLngModel(
+          latitude: desintation.latitude,
+          longitude: desintation.longitude,
+        ),
+      ),
+    );
+    RoutesModel routes = await routesService.fetchRoutes(
+      origin: origin,
+      destination: destination,
+    );
+    PolylinePoints polylinePoints = PolylinePoints(apiKey: '');
+    List<LatLng> points = getDecodedRoute(polylinePoints, routes);
+    return points;
+  }
 
-  // List<LatLng> getDecodedRoute(
-  //   PolylinePoints polylinePoints,
-  //   RoutesModel routes,
-  // ) {
-  //   List<PointLatLng> result = polylinePoints.decodePolyline(
-  //     routes.routes!.first.polyline!.encodedPolyline!,
-  //   );
+  List<LatLng> getDecodedRoute(
+    PolylinePoints polylinePoints,
+    RoutesModel routes,
+  ) {
+    List<PointLatLng> result = PolylinePoints.decodePolyline(
+      routes.routes!.first.polyline!.encodedPolyline!,
+    );
 
-  //   List<LatLng> points = result
-  //       .map((e) => LatLng(e.latitude, e.longitude))
-  //       .toList();
-  //   return points;
-  // }
+    List<LatLng> points = result
+        .map((e) => LatLng(e.latitude, e.longitude))
+        .toList();
+    return points;
+  }
 
   void displayRoute(
     List<LatLng> points, {
@@ -114,7 +120,7 @@ class MapServices {
   }) {
     locationService.getRealTimeLocationData((locationData) {
       currentLocation = LatLng(locationData.latitude!, locationData.longitude!);
-
+      // this is origin
       Marker currentLocationMarker = Marker(
         markerId: const MarkerId('my location'),
         position: currentLocation!,

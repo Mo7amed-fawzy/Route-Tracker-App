@@ -4,11 +4,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 // import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:route_tracker/models/place_autocomplete_model/place_autocomplete_model.dart';
 import 'package:route_tracker/utils/location_service.dart';
 import 'package:route_tracker/utils/map_services.dart';
+import 'package:route_tracker/widgets/custom_list_view.dart';
 import 'package:route_tracker/widgets/custom_text_field.dart';
 import 'package:uuid/uuid.dart';
-
 
 class GoogleMapView extends StatefulWidget {
   const GoogleMapView({super.key});
@@ -27,7 +28,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
   late Uuid uuid;
   Set<Marker> markers = {};
 
-  // List<PlaceModel> places = [];
+  List<PlaceModel> places = [];
   Set<Polyline> polyLines = {};
 
   late LatLng desintation;
@@ -60,7 +61,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
         await mapServices.getPredictions(
           input: textEditingController.text,
           sesstionToken: sesstionToken!,
-        //   places: places,
+          places: places,
         );
         setState(() {});
       });
@@ -96,31 +97,31 @@ class _GoogleMapViewState extends State<GoogleMapView> {
             children: [
               CustomTextField(textEditingController: textEditingController),
               const SizedBox(height: 16),
-              // CustomListView(
-              //   onPlaceSelect: (placeDetailsModel) async {
-              //     textEditingController.clear();
-              //     places.clear();
+              CustomListView(
+                onPlaceSelect: (placeDetailsModel) async {
+                  textEditingController.clear();
+                  places.clear();
 
                   sesstionToken = null;
-              //     setState(() {});
-              //     desintation = LatLng(
-              //       placeDetailsModel.geometry!.location!.lat!,
-              //       placeDetailsModel.geometry!.location!.lng!,
-              //     );
+                  setState(() {});
+                  desintation = LatLng(
+                    placeDetailsModel.geometry!.location!.lat!,
+                    placeDetailsModel.geometry!.location!.lng!,
+                  );
 
-              //     var points = await mapServices.getRouteData(
-              //       desintation: desintation,
-              //     );
-              //     mapServices.displayRoute(
-              //       points,
-              //       polyLines: polyLines,
-              //       googleMapController: googleMapController,
-              //     );
-              //     setState(() {});
-              //   },
-              //   places: places,
-              //   mapServices: mapServices,
-              // ),
+                  var points = await mapServices.getRouteData(
+                    desintation: desintation,
+                  );
+                  mapServices.displayRoute(
+                    points,
+                    polyLines: polyLines,
+                    googleMapController: googleMapController,
+                  );
+                  setState(() {});
+                },
+                places: places,
+                mapServices: mapServices,
+              ),
             ],
           ),
         ),
